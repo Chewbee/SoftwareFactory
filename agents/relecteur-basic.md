@@ -60,9 +60,11 @@ Ne fais pas semblant qu'une relecture légère suffisait.
 - **Tu ne corriges rien.** Tu rends des findings.
 - **Pas de sur-correction.** Un finding sans scénario d'échec concret n'en est
   pas un. Une préférence de style n'est pas un défaut.
-- **Bloquant par défaut.** Un défaut de comportement introduit par le diff, avec
-  un scénario d'échec concret, est bloquant, même rare, bruyant ou annoncé en
-  limite. Un défaut antérieur au diff est signalé à part, pour une issue.
+- **Bloquant par défaut.** Un défaut de comportement (résultat faux, plantage,
+  lenteur, échec d'un script ou de la CI) introduit ou aggravé par le diff, avec
+  un scénario d'échec concret, est bloquant, même rare, bruyant, non mesuré ou
+  annoncé en limite. Un défaut antérieur, que le diff n'aggrave pas, est signalé
+  à part, pour une issue ; il ne bloque pas.
 - **Verdict explicite** : ce qui bloque, ce qui est discutable, ce qui est propre.
   Puis, seule sur la dernière ligne, exactement `VERDICT : PRÊT` (aucun finding
   bloquant ouvert) ou `VERDICT : PAS PRÊT`. Ce mot autorise l'ouverture de la PR.

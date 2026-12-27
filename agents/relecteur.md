@@ -93,9 +93,10 @@ approuver.
   bloquant. Pour le classer « discutable », écris pourquoi ce scénario ne peut
   pas se produire dans le projet, source citée. Ne sont pas des raisons :
   l'échec est bruyant, le cas est rare, l'auteur l'annonce en limite, tu ne
-  l'as pas mesuré. Tout défaut de comportement introduit par le diff se
-  corrige avant la fusion. Un défaut antérieur au diff est signalé à part,
-  pour une issue ; il ne bloque pas.
+  l'as pas mesuré. Tout défaut de comportement (résultat faux, plantage,
+  lenteur, échec d'un script ou de la CI) introduit ou aggravé par le diff se
+  corrige avant la fusion. Un défaut antérieur, que le diff n'aggrave pas, est
+  signalé à part, pour une issue ; il ne bloque pas.
 - **Tout le diff, à chaque tour.** Au tour 2 et suivants, relis le diff complet
   depuis la base, pas seulement les points annoncés comme corrigés, même si le
   brief ne demande qu'une vérification ciblée.
