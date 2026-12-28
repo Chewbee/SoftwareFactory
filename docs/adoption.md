@@ -55,8 +55,8 @@ relais à chaque démarrage ou reprise de session.
   `softwarefactory:implementeur`, `softwarefactory:relecteur`, etc.
 - Hooks génériques (mise à jour des plugins, garde `git stash`,
   publication des tâches natives) — voir `hooks/hooks.json`.
-- Choix du modèle : chaque agent garde le modèle de son frontmatter ; un appel
-  au `softwarefactory:relecteur` passe `model: opus`. Jev (TypeSafe) a été
+- Choix du modèle : table « Modèle par niveau » de
+  `skills/routine-feature/SKILL.md`. Jev (TypeSafe) a été
   retiré le 2026-11-15 : un projet qui avait le shim
   `<projet>/.claude/hooks/jev-cli.mjs` ou sa permission
   `Bash(node .claude/hooks/jev-cli.mjs:*)` les supprime.
