@@ -1,6 +1,6 @@
 // Copie les gardes d'un projet dans les réglages utilisateur (~/.claude/settings.json).
 // Une session cloud à plusieurs dépôts ne charge pas .claude/settings.json du projet.
-// Ne reprend que ce qui RESTREINT : permissions.deny et hooks PreToolUse.
+// Ne reprend que ce qui RESTREINT : permissions.deny, permissions.ask et hooks PreToolUse.
 //   node scripts/installer-gardes.mjs <dossier-projet> [<dossier-projet>…]
 import fs from "node:fs";
 import os from "node:os";
