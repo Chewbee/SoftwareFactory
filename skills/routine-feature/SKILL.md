@@ -112,8 +112,8 @@ scan() {  # $1 = filtre de requête (ex. "labels=bug"), $2 = filtre jq
 5. **Planifier.** Skill `superpowers-extended-cc:writing-plans`, écrite par
    l'agent principal : `docs/superpowers/plans/AAAA-MM-JJ-<sujet>.md` +
    tâches natives. Code applicatif touché : la recette utilisateur y figure
-   comme tâche `user-gate`. Chaque agent garde le modèle de son frontmatter ;
-   un appel au `softwarefactory:relecteur` passe `model: opus`.
+   comme tâche `user-gate`. Le modèle suit le
+   niveau de la tâche (« Modèle par niveau », plus bas).
 6. **Exécuter.** Skill `superpowers-extended-cc:subagent-driven-development`
    (agent `softwarefactory:implementeur`), chaque tâche en
    `superpowers-extended-cc:test-driven-development` : rouge cité, puis
@@ -163,3 +163,25 @@ candidate, ou l'utilisateur le demande.
   sécurité du projet s'il existe (liaison ci-dessus).
 - Ne jamais lire `.cache/`, `node_modules/`, `dist/`, `.turbo/` ou leurs
   équivalents.
+
+## Modèle par niveau
+
+L'auteur prend le plus petit modèle qui suffit. Le relecteur est un autre
+agent, un niveau au-dessus du modèle qui a écrit. Passe `model` à chaque appel.
+
+| Niveau (`modelTier`) | Exemples | Auteur | Relecteur |
+|---|---|---|---|
+| `mechanical` : déjà tranché, aucun changement de comportement | coquille, renommage, bump de dépendance | `executant-basic`, `haiku` | `relecteur-basic`, `sonnet` |
+| `standard` : tout le reste, niveau par défaut | feature cadrée, bug à cause prouvée | `implementeur`, `sonnet` | `relecteur`, `opus` |
+| `frontier` | bug sans cause prouvée, architecture, code critique du domaine | `implementeur`, `opus` | `relecteur`, `opus` |
+
+- Dans le doute entre deux niveaux, prends le plus haut.
+- Le code critique du domaine n'est jamais `mechanical`.
+- Une analyse ou un plan ne passe jamais `haiku`. La relecture d'un delta
+  prend un niveau au-dessus de l'auteur du delta.
+- Le relecteur de fin de bloc prend le plus haut des deux : un niveau au-dessus de l'auteur, ou le relecteur du niveau de la tâche.
+- Après un `VERDICT : PAS PRÊT`, la correction monte d'un niveau.
+- Une lecture ou une recherche sans livrable passe `haiku`.
+- Si le projet fournit une commande de niveau (Jev chez Adonnante), elle
+  décide ; tu ne descends jamais son niveau.
+- Les règles du projet consommateur priment sur cette table.

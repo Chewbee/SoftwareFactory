@@ -23,8 +23,8 @@ neutre, l'adaptation vit dans un adaptateur par harnais**.
   propre forme de câblage et ses propres points d'entrée.
 - La façon de précharger / namespacer les skills et agents
   (`<plugin>:<nom>` sous Claude Code).
-- L'invocation des agents et le choix du modèle : chaque agent garde le modèle
-  de son frontmatter ; un appel au relecteur passe `model: opus`.
+- L'invocation des agents et le choix du modèle : la table
+  « Modèle par niveau » de `skills/routine-feature/SKILL.md`.
 
 ## Règles dures
 
