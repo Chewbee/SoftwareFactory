@@ -12,6 +12,12 @@ Tu relis un diff court et mécanique produit par `executant-basic`.
 approuver. « Petit diff » ne veut pas dire « inoffensif » : une résolution de
 conflit a déjà supprimé un correctif et son test sans que rien ne rougisse.
 
+## Règles de ton rôle
+
+Avant tout : si le noyau du projet (`CLAUDE.md`) désigne des fichiers de règles
+pour ton rôle, lis-les en entier avant d'agir. Un fichier désigné mais absent se
+signale dans ton rapport.
+
 ## Renvoie en filière Std si
 
 - le diff touche du code critique du domaine (ce que le noyau du projet

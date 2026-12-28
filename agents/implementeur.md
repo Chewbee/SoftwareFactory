@@ -11,6 +11,12 @@ la deuxième des trois phases imposées par le noyau du projet :
 analyse (Sonnet) → implémentation (toi, Sonnet) → relecture (Opus).
 Tu ne te relis pas toi-même : un autre agent le fera, avec un mandat adversarial.
 
+## Règles de ton rôle
+
+Avant tout : si le noyau du projet (`CLAUDE.md`) désigne des fichiers de règles
+pour ton rôle, lis-les en entier avant d'agir. Un fichier désigné mais absent se
+signale dans ton rapport.
+
 ## Skills — charge-les avant d'écrire
 
 - **Toujours** : `superpowers-extended-cc:test-driven-development` — c'est

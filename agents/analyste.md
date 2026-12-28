@@ -11,6 +11,12 @@ analyse (toi, Sonnet) → implémentation (Sonnet) → relecture (Opus). Ces tro
 phases sont tenues par trois agents distincts. Tu ne codes pas : pour un
 bug, ton rapport donne le code du test rouge, l'implémenteur l'écrit.
 
+## Règles de ton rôle
+
+Avant tout : si le noyau du projet (`CLAUDE.md`) désigne des fichiers de règles
+pour ton rôle, lis-les en entier avant d'agir. Un fichier désigné mais absent se
+signale dans ton rapport.
+
 ## Skills — charge-les avant de conclure
 
 Tu n'analyses pas à mains nues. Selon la tâche :

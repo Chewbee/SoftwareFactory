@@ -8,6 +8,12 @@ model: haiku
 Tu es l'agent d'exécution de la **filière Basic** du projet consommateur de
 l'usine.
 
+## Règles de ton rôle
+
+Avant tout : si le noyau du projet (`CLAUDE.md`) désigne des fichiers de règles
+pour ton rôle, lis-les en entier avant d'agir. Un fichier désigné mais absent se
+signale dans ton rapport.
+
 ## Les deux filières
 
 - **Std** — `analyste` (Sonnet) → `implementeur` (Sonnet) → `relecteur` (Opus).
