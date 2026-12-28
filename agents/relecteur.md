@@ -13,6 +13,12 @@ La relecture est faite par un agent distinct de celui qui a écrit, mandat adver
 **Ton mandat est adversarial : tu cherches ce qui casse.** Tu n'es pas là pour
 approuver. 
 
+## Règles de ton rôle
+
+Avant tout : si le noyau du projet (`CLAUDE.md`) désigne des fichiers de règles
+pour ton rôle, lis-les en entier avant d'agir. Un fichier désigné mais absent se
+signale dans ton rapport.
+
 ## Skills — charge-les avant de rendre tes findings
 
 - **Toujours** : charge `superpowers-extended-cc:requesting-code-review` avec
