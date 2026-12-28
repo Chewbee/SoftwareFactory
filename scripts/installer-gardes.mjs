@@ -10,26 +10,45 @@ import { fileURLToPath } from "node:url";
 const ajouter = (liste, nouveaux) => [
   ...new Map([...liste, ...nouveaux].map((v) => [JSON.stringify(v), v])).values(),
 ];
+const citer = (v) => `'${v.replaceAll("'", `'\\''`)}'`;
+
+// Un script absent (autre branche, projet hors session) ne doit ni bloquer l'outil
+// (onFailure: block) ni se taire : message visible et sortie 0.
+function envelopper(commande, dossier) {
+  const scripts = [...commande.matchAll(/\$\{?CLAUDE_PROJECT_DIR\}?\/([^"'\s;]+)/g)].map((m) =>
+    path.posix.join(dossier, m[1]),
+  );
+  const gardes = scripts.map((f) => {
+    const message = JSON.stringify({ systemMessage: `garde inactive, script absent : ${f}` });
+    return `[ -f ${citer(f)} ] || { echo ${citer(message)}; exit 0; }; `;
+  });
+  return `export CLAUDE_PROJECT_DIR=${citer(dossier)}; ${gardes.join("")}${commande}`;
+}
 
 export function fusionner(utilisateur, projet, dossier) {
-  const cite = `'${dossier.replaceAll("'", `'\\''`)}'`;
+  const prefixe = `export CLAUDE_PROJECT_DIR=${citer(dossier)}; `;
   const gardes = (projet.hooks?.PreToolUse ?? []).map((bloc) => ({
     ...bloc,
-    hooks: bloc.hooks.map((h) => ({
-      ...h,
-      command: `export CLAUDE_PROJECT_DIR=${cite}; ${h.command}`,
-    })),
+    hooks: bloc.hooks.map((h) => {
+      if (h.type !== "command" || typeof h.command !== "string" || h.args !== undefined) {
+        throw new Error(`hook non copiable (type ${h.type}, args interdits) : ${JSON.stringify(h)}`);
+      }
+      return { ...h, command: envelopper(h.command, dossier) };
+    }),
   }));
+  // Une relance remplace les blocs déjà copiés pour ce projet.
+  const autres = (utilisateur.hooks?.PreToolUse ?? []).filter(
+    (bloc) => !bloc.hooks.some((h) => h.command?.startsWith(prefixe)),
+  );
+  const permissions = { ...utilisateur.permissions };
+  for (const cle of ["deny", "ask"]) {
+    const liste = ajouter(permissions[cle] ?? [], projet.permissions?.[cle] ?? []);
+    if (liste.length > 0) permissions[cle] = liste;
+  }
   return {
     ...utilisateur,
-    permissions: {
-      ...utilisateur.permissions,
-      deny: ajouter(utilisateur.permissions?.deny ?? [], projet.permissions?.deny ?? []),
-    },
-    hooks: {
-      ...utilisateur.hooks,
-      PreToolUse: ajouter(utilisateur.hooks?.PreToolUse ?? [], gardes),
-    },
+    permissions,
+    hooks: { ...utilisateur.hooks, PreToolUse: [...autres, ...gardes] },
   };
 }
 

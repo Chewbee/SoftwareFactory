@@ -81,13 +81,20 @@ relais à chaque démarrage ou reprise de session.
 
 ## Sessions cloud à plusieurs dépôts : installer les gardes
 
-Ces sessions ne chargent pas `.claude/settings.json` des projets. Dans le script
-d'installation de l'environnement cloud, après le clonage :
+Ces sessions ne chargent pas `.claude/settings.json` des projets. Ajoutez au script
+d'installation de l'environnement cloud :
 
 ```bash
 node /chemin/SoftwareFactory/scripts/installer-gardes.mjs /chemin/projet
 ```
 
-Le script copie `permissions.deny` et les hooks `PreToolUse` du projet dans
-`~/.claude/settings.json`. Il ne copie aucune autorisation. Limite : les gardes
-du plugin lui-même (`git stash`) ne sont pas copiées.
+Le script copie `permissions.deny`, `permissions.ask` et les hooks `PreToolUse` dans
+`~/.claude/settings.json`. Il ne copie aucune autorisation.
+
+- Les gardes copiées valent pour **toute la session**, autres dépôts compris.
+- Le résultat du script d'installation est mis en cache : une garde modifiée dans le
+  projet arrive à la reconstruction du cache.
+- Projet ou réglages absents : le script échoue.
+- Script de garde absent : l'outil passe et un message « garde inactive » s'affiche.
+- Session à un seul dépôt : chaque garde peut tourner deux fois.
+- Les gardes du plugin (`git stash`) ne sont pas copiées.

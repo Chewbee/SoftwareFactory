@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fusionner, installer } from "../scripts/installer-gardes.mjs";
 
 const projet = {
@@ -19,10 +20,7 @@ test("fusionner reprend les refus et les gardes PreToolUse, jamais les autorisat
   const s = fusionner({ model: "m", permissions: { deny: ["A"] } }, projet, "/r/A d");
   assert.equal(s.model, "m");
   assert.deepEqual(s.permissions, { deny: ["A", "Bash(*--no-verify*)"] });
-  assert.equal(
-    s.hooks.PreToolUse[0].hooks[0].command,
-    `export CLAUDE_PROJECT_DIR='/r/A d'; node "$CLAUDE_PROJECT_DIR/.claude/hooks/g.mjs"`,
-  );
+  assert.match(s.hooks.PreToolUse[0].hooks[0].command, /^export CLAUDE_PROJECT_DIR='\/r\/A d'; \[ -f/);
   assert.equal(s.hooks.SessionStart, undefined);
 });
 
@@ -45,4 +43,19 @@ test("installer écrit le fichier utilisateur et échoue sans réglages de proje
   } finally {
     fs.rmSync(d, { recursive: true, force: true });
   }
+});
+
+test("script absent : sortie 0 avec message, même avec onFailure", () => {
+  const s = fusionner({}, projet, "/nulle part");
+  const r = spawnSync("bash", ["-c", s.hooks.PreToolUse[0].hooks[0].command], { encoding: "utf8" });
+  assert.equal(r.status, 0);
+  assert.match(JSON.parse(r.stdout).systemMessage, /garde inactive.*g\.mjs/);
+});
+
+test("une commande modifiée remplace l'ancienne, les hooks non copiables échouent", () => {
+  const une = fusionner({}, projet, "/r");
+  const change = { hooks: { PreToolUse: [{ hooks: [{ type: "command", command: "true" }] }] } };
+  assert.equal(fusionner(une, change, "/r").hooks.PreToolUse.length, 1);
+  const http = { hooks: { PreToolUse: [{ hooks: [{ type: "http", url: "u" }] }] } };
+  assert.throws(() => fusionner({}, http, "/r"), /non copiable/);
 });
