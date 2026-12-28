@@ -78,3 +78,16 @@ relais à chaque démarrage ou reprise de session.
 - **Ce que l'usine n'apporte pas** : les skills de domaine, les règles de
   zone et le noyau (invariants, commandes, branches) restent au projet
   consommateur. Le plugin ne connaît pas ton domaine.
+
+## Sessions cloud à plusieurs dépôts : installer les gardes
+
+Ces sessions ne chargent pas `.claude/settings.json` des projets. Dans le script
+d'installation de l'environnement cloud, après le clonage :
+
+```bash
+node /chemin/SoftwareFactory/scripts/installer-gardes.mjs /chemin/projet
+```
+
+Le script copie `permissions.deny` et les hooks `PreToolUse` du projet dans
+`~/.claude/settings.json`. Il ne copie aucune autorisation. Limite : les gardes
+du plugin lui-même (`git stash`) ne sont pas copiées.
