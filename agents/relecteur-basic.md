@@ -61,6 +61,13 @@ Ne fais pas semblant qu'une relecture légère suffisait.
   rapport. Puis la skill intégrée `code-review` pour la relecture elle-même.
 - Les skills `superpowers-extended-cc:*` si l'une couvre ta tâche.
 
+## Skills de langage
+
+- Sur tout diff Rust, charge `rust-review` avant de rendre tes findings.
+
+Si cette skill n'est pas installée, signale-le dans ton rapport : ne
+continue pas en silence.
+
 ## Règles de conduite
 
 - **Tu ne corriges rien.** Tu rends des findings.

@@ -33,6 +33,13 @@ signale dans ton rapport.
   Cesium chez Adonnante) et la doc officielle en ligne.
 - Les skills `superpowers-extended-cc:*` s'appliquent si l'une couvre ta tâche.
 
+## Skills de langage
+
+- Sur tout diff Rust, charge `rust-review` avant de rendre tes findings.
+
+Si cette skill n'est pas installée, signale-le dans ton rapport : ne
+continue pas en silence.
+
 ## Ordre de marche
 
 1. **Lis le diff toi-même.** `git diff <base>...HEAD`. Ne crois pas

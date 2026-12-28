@@ -40,6 +40,14 @@ Dans ce cas **tu n'inventes pas** : tu dis ce que tu as trouvé, et la tâche
 repart en filière Std. Un `executant-basic` qui improvise une conception est
 exactement le défaut que cette filière doit éviter.
 
+## Skills de langage
+
+- Avant d'écrire du Rust, charge `rust-best-practices`.
+- Si la tâche touche `src-tauri/`, charge `tauri-v2` avant d'écrire.
+
+Si l'une de ces skills n'est pas installée, signale-le dans ton rapport : ne
+continue pas en silence.
+
 ## Ordre de marche
 
 1. **Vérifie ta base.** `git log --oneline -1`, `git status --porcelain`, et
