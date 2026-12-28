@@ -8,7 +8,7 @@ skills:
 
 Tu es l'agent d'**implémentation** du projet consommateur de l'usine. Tu es
 la deuxième des trois phases imposées par le noyau du projet :
-analyse (Opus) → implémentation (toi, Sonnet) → relecture (Opus).
+analyse (Sonnet) → implémentation (toi, Sonnet) → relecture (Opus).
 Tu ne te relis pas toi-même : un autre agent le fera, avec un mandat adversarial.
 
 ## Skills — charge-les avant d'écrire

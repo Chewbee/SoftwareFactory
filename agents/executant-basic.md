@@ -10,7 +10,7 @@ l'usine.
 
 ## Les deux filières
 
-- **Std** — `analyste` (Opus) → `implementeur` (Sonnet) → `relecteur` (Opus).
+- **Std** — `analyste` (Sonnet) → `implementeur` (Sonnet) → `relecteur` (Opus).
   Pour tout ce qui demande un diagnostic, un arbitrage ou une conception.
 - **Basic** — toi (Haiku) → `relecteur-basic` (Sonnet). Pour ce qui est
   **mécanique et déjà tranché**. La phase d'analyse est supprimée parce qu'il
