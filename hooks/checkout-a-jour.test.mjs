@@ -199,11 +199,16 @@ const AVEC_GIT = { skip: SANS_GIT };
 function depotEnRetardUnCommit() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "checkout-a-jour-"));
   const retirees = ["GIT_TERMINAL_PROMPT", "CHECKOUT_A_JOUR_DELAI_MS"];
+  const configVide = (nom) => {
+    const fichier = path.join(tmp, nom);
+    fs.writeFileSync(fichier, "");
+    return fichier;
+  };
   const env = {
     ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !retirees.includes(k))),
     HOME: tmp,
-    GIT_CONFIG_GLOBAL: os.devNull,
-    GIT_CONFIG_SYSTEM: os.devNull,
+    GIT_CONFIG_GLOBAL: configVide("gitconfig-global"),
+    GIT_CONFIG_SYSTEM: configVide("gitconfig-system"),
     GIT_CONFIG_NOSYSTEM: "1",
   };
   const git = (cwd, ...a) => {
@@ -234,6 +239,22 @@ function depotEnRetardUnCommit() {
   const shaDistant = git(amont, "rev-parse", "HEAD");
   return { tmp, clone, env, git, shaDistant, lancerHook, nettoyer: () => fs.rmSync(tmp, { recursive: true, force: true }) };
 }
+
+// Git pour Windows refuse le périphérique nul de Node (os.devNull, `\\.\nul`) comme fichier de
+// config (#43) : l'isolation passe par de vrais fichiers vides, valables sur les deux systèmes.
+test("dépôt de test : les configs git globale et système sont des fichiers vides du dossier jetable, pas le périphérique nul", AVEC_GIT, () => {
+  const d = depotEnRetardUnCommit();
+  try {
+    for (const cle of ["GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"]) {
+      assert.equal(path.dirname(d.env[cle]), d.tmp, `${cle}=${d.env[cle]}`);
+      const info = fs.statSync(d.env[cle]);
+      assert.ok(info.isFile(), `${cle}=${d.env[cle]} n'est pas un fichier`);
+      assert.equal(info.size, 0);
+    }
+  } finally {
+    d.nettoyer();
+  }
+});
 
 test("point d'entrée sur un vrai dépôt en retard d'un commit : code 0, systemMessage et additionalContext le disent", AVEC_GIT, () => {
   const d = depotEnRetardUnCommit();
