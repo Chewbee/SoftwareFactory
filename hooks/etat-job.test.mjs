@@ -915,7 +915,7 @@ test("aucun appel réseau : une commande calculée n'échappe pas au contrôle (
 });
 
 test("aucun appel réseau : source sans fetch/http/gh, et fetch global piégé jamais appelé", async () => {
-  for (const f of ["etat-job-core.mjs", "etat-job.mjs"]) {
+  for (const f of ["etat-job-core.mjs", "etat-job-format.mjs", "etat-job.mjs"]) {
     const source = fs.readFileSync(path.join(ICI, f), "utf8");
     const interdits = [
       /\bfetch\s*\(/,
@@ -952,7 +952,7 @@ test("point d'entrée : rend la main sans attendre le publieur détaché", async
   await avecDossier(async (d) => {
     const hooks = path.join(d, ".claude", "hooks");
     fs.mkdirSync(hooks, { recursive: true });
-    for (const f of ["etat-job.mjs", "etat-job-core.mjs"]) fs.copyFileSync(path.join(ICI, f), path.join(hooks, f));
+    for (const f of ["etat-job.mjs", "etat-job-core.mjs", "etat-job-format.mjs"]) fs.copyFileSync(path.join(ICI, f), path.join(hooks, f));
     const temoin = path.join(d, "publie.txt");
     fs.writeFileSync(
       path.join(hooks, "etat-job-publier.mjs"),
@@ -1079,7 +1079,7 @@ test("traiter : index ou auth.json qui n'est pas un objet → erreur nommée pou
 function installerHook(d, publieur = "// publieur inoffensif\n") {
   const hooks = path.join(d, ".claude", "hooks");
   fs.mkdirSync(hooks, { recursive: true });
-  for (const f of ["etat-job.mjs", "etat-job-core.mjs"]) fs.copyFileSync(path.join(ICI, f), path.join(hooks, f));
+  for (const f of ["etat-job.mjs", "etat-job-core.mjs", "etat-job-format.mjs"]) fs.copyFileSync(path.join(ICI, f), path.join(hooks, f));
   if (publieur !== null) fs.writeFileSync(path.join(hooks, "etat-job-publier.mjs"), publieur);
   return path.join(hooks, "etat-job.mjs");
 }
