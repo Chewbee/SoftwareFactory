@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { fusionner, installer } from "../scripts/installer-gardes.mjs";
 
@@ -58,4 +59,41 @@ test("une commande modifiée remplace l'ancienne, les hooks non copiables échou
   assert.equal(fusionner(une, change, "/r").hooks.PreToolUse.length, 1);
   const http = { hooks: { PreToolUse: [{ hooks: [{ type: "http", url: "u" }] }] } };
   assert.throws(() => fusionner({}, http, "/r"), /non copiable/);
+});
+
+test("formes citées du chemin : script absent, sortie 0 avec message", () => {
+  for (const commande of [
+    'node "$CLAUDE_PROJECT_DIR"/.claude/hooks/g.mjs',
+    'node "${CLAUDE_PROJECT_DIR}/mes gardes/g.mjs"',
+  ]) {
+    const p = { hooks: { PreToolUse: [{ hooks: [{ type: "command", command: commande }] }] } };
+    const c = fusionner({}, p, "/nulle part").hooks.PreToolUse[0].hooks[0].command;
+    const r = spawnSync("bash", ["-c", c], { encoding: "utf8" });
+    assert.equal(r.status, 0, commande);
+    assert.match(JSON.parse(r.stdout).systemMessage, /g\.mjs/, commande);
+  }
+});
+
+test("un fichier de sortie absent ne désactive pas la garde", () => {
+  const p = {
+    hooks: { PreToolUse: [{ hooks: [{ type: "command", command: 'echo ok >> "$CLAUDE_PROJECT_DIR/j.log"' }] }] },
+  };
+  assert.doesNotMatch(fusionner({}, p, "/r").hooks.PreToolUse[0].hooks[0].command, /\[ -f/);
+});
+
+test("la commande marche sans aucun refus dans le projet ni chez l'utilisateur", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "gardes-"));
+  try {
+    fs.mkdirSync(path.join(d, ".claude"));
+    fs.writeFileSync(path.join(d, ".claude", "settings.json"), "{}");
+    const script = fileURLToPath(new URL("../scripts/installer-gardes.mjs", import.meta.url));
+    const r = spawnSync(process.execPath, [script, d], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: path.join(d, "home"), USERPROFILE: path.join(d, "home") },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /0 refus, 0 blocs/);
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
 });

@@ -15,9 +15,14 @@ const citer = (v) => `'${v.replaceAll("'", `'\\''`)}'`;
 // Un script absent (autre branche, projet hors session) ne doit ni bloquer l'outil
 // (onFailure: block) ni se taire : message visible et sortie 0.
 function envelopper(commande, dossier) {
-  const scripts = [...commande.matchAll(/\$\{?CLAUDE_PROJECT_DIR\}?\/([^"'\s;]+)/g)].map((m) =>
-    path.posix.join(dossier, m[1]),
-  );
+  // Deux écritures : tout le chemin entre guillemets, ou la variable seule entre guillemets.
+  const chemin =
+    /"\$\{?CLAUDE_PROJECT_DIR\}?\/([^"]+)"|\$\{?CLAUDE_PROJECT_DIR\}?"?\/([^"'\s;]+)/g;
+  const scripts = [...commande.matchAll(chemin)]
+    .map((m) => m[1] ?? m[2])
+    // Seuls les scripts : un journal absent ne doit pas désactiver la garde.
+    .filter((f) => /\.(mjs|cjs|js|sh|py|ps1)$/.test(f))
+    .map((f) => path.posix.join(dossier, f));
   const gardes = scripts.map((f) => {
     const message = JSON.stringify({ systemMessage: `garde inactive, script absent : ${f}` });
     return `[ -f ${citer(f)} ] || { echo ${citer(message)}; exit 0; }; `;
@@ -72,6 +77,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const cible = path.join(os.homedir(), ".claude", "settings.json");
   const r = installer(process.argv.slice(2), cible);
   console.log(
-    `${cible} : ${r.permissions.deny.length} refus, ${r.hooks.PreToolUse.length} blocs PreToolUse`,
+    `${cible} : ${r.permissions.deny?.length ?? 0} refus, ${r.hooks.PreToolUse.length} blocs PreToolUse`,
   );
 }

@@ -98,3 +98,5 @@ Le script copie `permissions.deny`, `permissions.ask` et les hooks `PreToolUse` 
 - Script de garde absent : l'outil passe et un message « garde inactive » s'affiche.
 - Session à un seul dépôt : chaque garde peut tourner deux fois.
 - Les gardes du plugin (`git stash`) ne sont pas copiées.
+- Un refus retiré du projet reste dans les réglages utilisateur après une relance.
+- L'absence n'est détectée que pour un script `.mjs`, `.cjs`, `.js`, `.sh`, `.py` ou `.ps1`.
