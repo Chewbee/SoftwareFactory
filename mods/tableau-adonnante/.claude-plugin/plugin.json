@@ -1,0 +1,8 @@
+{
+  "name": "tableau-adonnante",
+  "version": "0.1.0",
+  "description": "Issues, file CI, runners et PR d'Adonnante dans un panneau",
+  "author": { "name": "Chewbee" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

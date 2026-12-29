@@ -11,6 +11,11 @@
       "author": { "name": "Chewbee", "url": "https://github.com/Chewbee" }
     },
     {
+      "name": "tableau-adonnante",
+      "description": "Mod : tableau de bord d'Adonnante (issues, CI, runners, PR)",
+      "source": "./mods/tableau-adonnante"
+    },
+    {
       "name": "superpowers-extended-cc",
       "description": "Skills d'étape pour agents (upstream pcvelz, référencé)",
       "source": { "source": "github", "repo": "pcvelz/superpowers" }
