@@ -1,6 +1,6 @@
 export type Board = {
   issues: number; takeable: number; blocked: number
-  queued: number; running: number; queue: [string, number][]
+  queued: number; unstarted: number; running: number; queue: [string, number][]
   runners: [string, number][]
   prs: number; green: number; pending: number; red: number; conflict: number; held: number
 }

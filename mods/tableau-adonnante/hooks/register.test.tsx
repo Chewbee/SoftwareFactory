@@ -7,8 +7,10 @@ const PANE = { plugin: 'tableau-adonnante', component: 'Pane', requestId: 'table
 function gh(argv: readonly string[]) {
   const all = argv.join(' ')
   if (all.includes('search/issues')) return { total_count: all.includes('-label:') ? 25 : all.includes('ready-for-agent') ? 37 : 46 }
-  if (all.includes('status=pending')) return { workflow_runs: [{ id: 1 }] }
+  if (all.includes('status=pending')) return { workflow_runs: [{ id: 1 }, { id: 2 }] }
   if (all.includes('actions/runs?')) return { workflow_runs: [] }
+  // A run held by concurrency has no job yet.
+  if (all.includes('runs/2/jobs')) return { jobs: [] }
   if (all.includes('/jobs')) return { jobs: [{ status: 'queued', labels: ['self-hosted', 'rust-tests'], runner_name: null }] }
   if (all.includes('pulls?')) return [{ number: 7, head: { sha: 'abc' } }]
   if (all.includes('check-runs')) return { check_runs: [{ status: 'completed', conclusion: 'timed_out' }] }
@@ -39,6 +41,7 @@ test('the pane draws what gh answers, on every surface', async ($, on) => {
       const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns }, surface })
       expect((await ui.find({ type: 'Text', text: /25 traitables$/ }))?.text).toContain('46 ouvertes')
       expect((await ui.find({ type: 'Text', text: /jobs en attente/ }))?.text).toContain('1 jobs')
+      expect((await ui.find({ type: 'Text', text: /jobs en attente/ }))?.text).toContain('1 runs sans job')
       expect((await ui.find({ type: 'Text', text: /CI rouge/ }))?.text).toContain('rouge 1 CI rouge')
       expect((await ui.find({ type: 'Text', text: /tests Rust/ }))).toBeDefined()
       await ui.unmount()

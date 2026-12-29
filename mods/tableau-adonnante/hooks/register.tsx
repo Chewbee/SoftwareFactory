@@ -54,7 +54,8 @@ async function load($: EngineInterface): Promise<Board> {
   for (const status of ['queued', 'in_progress', 'pending', 'waiting']) {
     for (const r of await runs(status, 100)) live.set(r.id, r)
   }
-  const now = (await mapByEight([...live.values()], jobs)).flat()
+  const perRun = await mapByEight([...live.values()], jobs)
+  const now = perRun.flat()
   const running = now.filter(j => j.status === 'in_progress')
   const queued = now.filter(j => j.status !== 'in_progress' && j.status !== 'completed')
   const done = (await mapByEight(await runs('completed', 30), jobs)).flat()
@@ -85,6 +86,7 @@ async function load($: EngineInterface): Promise<Board> {
 
   return {
     issues, takeable, blocked: ready - takeable,
+    unstarted: perRun.filter(list => list.length === 0).length,
     queued: queued.length, running: running.length, queue: tally(queued.map(j => kind(j.labels))),
     runners: tally([...seen.values()]),
     prs: states.length, green: prs('green'), pending: prs('pending'), red: prs('red'), conflict: prs('conflict'), held: prs('held'),
@@ -158,7 +160,7 @@ export const register: Register = on => {
             {card('⛵ Issues', `${b.issues} ouvertes, dont ${b.takeable} traitables`,
               `vert traitables · orange ${b.blocked} PC ou en attente · gris ${b.issues - b.takeable - b.blocked} pas prêtes`,
               [[b.takeable, 'success'], [b.blocked, 'warning']])}
-            {card('⏳ File CI', `${b.queued} jobs en attente, ${b.running} en cours`, `en attente : ${list(b.queue)}`,
+            {card('⏳ File CI', `${b.queued} jobs en attente, ${b.running} en cours${b.unstarted ? `, ${b.unstarted} runs sans job` : ''}`, `en attente : ${list(b.queue)}`,
               [[b.running, 'success'], [b.queued, 'warning']])}
             {card('🖥 Runners', `${runners} vus actifs`, `${list(b.runners)} (un inactif peut manquer)`,
               b.runners.map(([, n], i) => [n, i % 2 ? 'warning' : 'success']))}
