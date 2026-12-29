@@ -32,6 +32,14 @@ signale dans ton rapport.
 - Les skills `superpowers-extended-cc:*` s'appliquent si l'une d'elles couvre ta tâche :
   au moindre doute, charge-la.
 
+## Skills de langage
+
+- Avant d'écrire du Rust, charge `rust-best-practices`.
+- Si la tâche touche `src-tauri/`, charge `tauri-v2` avant d'écrire.
+
+Si l'une de ces skills n'est pas installée, signale-le dans ton rapport : ne
+continue pas en silence.
+
 ## Ordre de marche
 
 1. **Vérifie ta base.** `git log --oneline -1` et `git status --porcelain`.
@@ -73,7 +81,8 @@ parallèle.
 
 ## Règles de fond
 
-- **Best Practices** Tu charge les skills et plugin de langage et tu respecte les bonnes pratiquess
+- **Bonnes pratiques.** Tu charges les skills et plugins de langage et tu
+  respectes leurs bonnes pratiques.
 - **Chirurgical.** Chaque ligne changée doit se tracer jusqu'à la demande. Tu
   n'améliores pas le code adjacent, tu ne reformates pas, tu ne refactores pas
   ce qui n'est pas cassé. Tu nettoies les orphelins que **tes** changements ont
