@@ -7,7 +7,6 @@
     {
       "name": "softwarefactory",
       "description": "Usine d'agents Chewbee : skills, agents, hooks, conventions",
-      "version": "0.1.0",
       "source": "./",
       "author": { "name": "Chewbee", "url": "https://github.com/Chewbee" }
     },
