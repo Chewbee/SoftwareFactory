@@ -31,6 +31,9 @@ Cette skill est harnais-neutre et projet-neutre ; le noyau du projet consommateu
 
 ## La chaîne
 
+Lire et mettre à jour l'issue : `docs/issue-tracker.md` de SoftwareFactory
+(`gh api` REST seulement).
+
 1. **Vivant ?** Vérifier que le bug existe encore sur la branche d'intégration
    distante : commit ancêtre du correctif, issue déjà fermée, doublon. Déjà
    corrigé : commenter, ne pas coder.

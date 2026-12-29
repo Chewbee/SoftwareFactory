@@ -35,29 +35,29 @@ Cette skill est harnais-neutre et projet-neutre ; le noyau du projet consommateu
 
 ## 0. Choisir l'issue
 
-Fonction de balayage, REST paginé (GraphQL peut être bloqué en session
-cloud), échec bruyant : toute page en erreur arrête la routine, jamais une
-liste vide ou tronquée.
+Méthode GitHub Issues (lire, commenter, labels, fermer) :
+`docs/issue-tracker.md` de SoftwareFactory, `gh api` REST seulement. La
+fonction de balayage en vient : toute page en erreur arrête la routine, jamais
+une liste vide ou tronquée.
 
 ```bash
-REPO=$(git remote get-url origin | sed -E 's|.*github\.com[:/]||; s|\.git$||')
-scan() {  # $1 = filtre de requête (ex. "labels=bug"), $2 = filtre jq
+balayer() {  # $1 = filtre de requête (peut être vide), $2 = filtre jq
   local p=1 page
   while :; do
-    page=$(gh api "repos/$REPO/issues?state=open&$1&sort=created&direction=asc&per_page=100&page=$p") \
-      || { echo "échec $1 page $p" >&2; return 1; }
-    [ "$(jq length <<<"$page")" -eq 0 ] && return 0
-    jq -r ".[] | select(.pull_request == null) | $2 | \"\\(.number)\t\\(.created_at)\t\\([.labels[].name] | join(\",\"))\t\\(.title)\"" <<<"$page" \
-      || return 1
+    page=$(gh api "repos/{owner}/{repo}/issues?state=open&$1&sort=created&direction=asc&per_page=100&page=$p" \
+      --jq "length, (.[] | select(.pull_request == null) | ${2:-.} | \"\\(.number)\t\\(.created_at)\t\\([.labels[].name] | join(\",\"))\t\\(.title)\")") \
+      || { echo "échec page $p" >&2; return 1; }
+    printf '%s\n' "$page" | tail -n +2
+    [ "$(printf '%s\n' "$page" | head -n 1)" -lt 100 ] && return 0
     p=$((p+1))
   done
 }
 ```
 
-1. **Issues nues** (triage du projet) : `scan "" 'select((.labels | length) == 0)' || exit 1`.
+1. **Issues nues** (triage du projet) : `balayer "" 'select((.labels | length) == 0)' || exit 1`.
    Chacune reçoit son label de type (`bug` ou `enhancement` — défauts de la
    table des liaisons) selon son contenu.
-2. **Bugs d'abord** : `bugs=$(scan "labels=bug" '.') || exit 1` (label de bug
+2. **Bugs d'abord** : `bugs=$(balayer "labels=bug" '.') || exit 1` (label de bug
    de la liaison). S'il en
    existe, le dire et demander : passer à `softwarefactory:routine-bug-fix`,
    ou continuer les features.
@@ -66,8 +66,8 @@ scan() {  # $1 = filtre de requête (ex. "labels=bug"), $2 = filtre jq
    Stocker avant de trier, pour garder le code d'échec :
 
    ```bash
-   a=$(scan "labels=enhancement" '.') || exit 1
-   b=$(scan "labels=feature" '.') || exit 1
+   a=$(balayer "labels=enhancement" '.') || exit 1
+   b=$(balayer "labels=feature" '.') || exit 1
    # labels de feature de la table des liaisons : un appel par label
    printf '%s\n%s\n' "$a" "$b" | sed '/^$/d' | sort -u -k1,1n | sort -t$'\t' -k2,2
    ```
