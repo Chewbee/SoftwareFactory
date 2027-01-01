@@ -101,7 +101,8 @@ async function load($: EngineInterface): Promise<Board> {
     if (required.some(c => ['failure', 'timed_out', 'action_required'].includes(c.conclusion ?? ''))) return 'red'
     if (required.some(c => c.status !== 'completed')) return 'pending'
 
-    return state === 'clean' ? 'green' : 'held'
+    // `unstable`: only a check nobody requires has failed, GitHub still merges it.
+    return ['clean', 'unstable', 'has_hooks'].includes(state) ? 'green' : 'held'
   })
   const prs = (name: string) => states.filter(s => s === name).length
 

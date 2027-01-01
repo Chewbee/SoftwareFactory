@@ -61,10 +61,12 @@ test('a gh failure is shown, not hidden', async ($, on) => {
 
 test('an informative check does not turn a PR red', async ($, on) => {
   const informative = { check_runs: [{ status: 'completed', conclusion: 'failure', name: 'Relecture présente (informatif)' }] }
-  engine(on, argv => answer(0, JSON.stringify(argv.join(' ').includes('check-runs') ? informative : gh(argv)), ''))
+  engine(on, argv => answer(0, JSON.stringify(argv.join(' ').includes('check-runs') ? informative
+    : /pulls\/7$/.test(argv.join(' ')) ? { mergeable_state: 'unstable' } : gh(argv)), ''))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await settle()
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Text', text: /0 CI rouge/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /1 vertes/ })).toBeDefined()
   await ui.unmount()
 })
