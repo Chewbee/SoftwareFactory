@@ -1,6 +1,6 @@
 {
   "name": "tableau-adonnante",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Issues, file CI, runners et PR d'Adonnante dans un panneau",
   "author": { "name": "Chewbee" },
   "license": "MIT",

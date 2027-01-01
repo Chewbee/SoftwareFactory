@@ -13,7 +13,7 @@ function gh(argv: readonly string[]) {
   if (all.includes('runs/2/jobs')) return { jobs: [] }
   if (all.includes('/jobs')) return { jobs: [{ status: 'queued', labels: ['self-hosted', 'rust-tests'], runner_name: null }] }
   if (all.includes('pulls?')) return [{ number: 7, head: { sha: 'abc' } }]
-  if (all.includes('check-runs')) return { check_runs: [{ status: 'completed', conclusion: 'timed_out' }] }
+  if (all.includes('check-runs')) return { check_runs: [{ status: 'completed', conclusion: 'timed_out', name: 'build' }] }
 
   return { mergeable_state: 'blocked' }
 }
@@ -39,11 +39,12 @@ test('the pane draws what gh answers, on every surface', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     for (const bodyColumns of [40, 100]) {
       const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns }, surface })
-      expect((await ui.find({ type: 'Text', text: /25 traitables$/ }))?.text).toContain('46 ouvertes')
-      expect((await ui.find({ type: 'Text', text: /jobs en attente/ }))?.text).toContain('1 jobs')
-      expect((await ui.find({ type: 'Text', text: /jobs en attente/ }))?.text).toContain('1 runs sans job')
-      expect((await ui.find({ type: 'Text', text: /CI rouge/ }))?.text).toContain('rouge 1 CI rouge')
-      expect((await ui.find({ type: 'Text', text: /tests Rust/ }))).toBeDefined()
+      // The words of the web page « Tableau de bord Adonnante ».
+      for (const text of [/^46$/, /^dont 25 traitables$/, /25 traitables$/, /12 PC ou en attente/, /jobs en attente · 0 en cours · 1 runs sans job/, /1 CI rouge/, /1 tests Rust/]) {
+        expect(await ui.find({ type: 'Text', text })).toBeDefined()
+      }
+      expect(await ui.find({ type: 'Text', text: /jobs Rust attendent, pour 0 runners/ })).toBeDefined()
+      expect((await ui.find({ type: 'Svg' })) !== undefined).toBe(surface !== 'terminal')
       await ui.unmount()
     }
   }
@@ -55,5 +56,17 @@ test('a gh failure is shown, not hidden', async ($, on) => {
   await settle()
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect((await ui.find({ type: 'Text', text: /échec/ }))?.text).toContain('not logged in')
+  await ui.unmount()
+})
+
+test('an informative check does not turn a PR red', async ($, on) => {
+  const informative = { check_runs: [{ status: 'completed', conclusion: 'failure', name: 'Relecture présente (informatif)' }] }
+  engine(on, argv => answer(0, JSON.stringify(argv.join(' ').includes('check-runs') ? informative
+    : /pulls\/7$/.test(argv.join(' ')) ? { mergeable_state: 'unstable' } : gh(argv)), ''))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await settle()
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /0 CI rouge/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /1 vertes/ })).toBeDefined()
   await ui.unmount()
 })
