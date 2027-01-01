@@ -7,3 +7,8 @@ Un panneau s'affiche dans le terminal, l'onglet Code de l'app de bureau et VS Co
     claude plugin marketplace add Chewbee/SoftwareFactory   # une seule fois, si absente
     claude plugin marketplace update softwarefactory-marketplace
     claude plugin install tableau-adonnante@softwarefactory-marketplace
+
+Mettre à jour un mod déjà installé, puis ouvrir une nouvelle session :
+
+    claude plugin marketplace update softwarefactory-marketplace
+    claude plugin update tableau-adonnante@softwarefactory-marketplace

@@ -4,6 +4,26 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Board, View } from '../types'
 
 const PANE = 'tableau'
+// The palette of the web page « Tableau de bord Adonnante ».
+const BG = '#0b1426', CARD = '#14213b', INK = '#e8eefc', MUTED = '#8fa0bf', TRACK = '#4a5a76'
+const GREEN = '#3ddc97', YELLOW = '#ffc857', RED = '#ff6b6b', BLUE = '#5aa9ff'
+const COLORS = [BLUE, RED, YELLOW, GREEN, TRACK]
+type Part = [count: number, color: string, label: string]
+
+// One rounded bar, stretched to the card's width.
+function barSvg(parts: Part[]) {
+  const total = parts.reduce((sum, [n]) => sum + n, 0) || 1
+  let x = 0
+  const rects = parts.filter(([n]) => n > 0).map(([n, color]) => {
+    const width = (n * 1000) / total
+    const rect = `<rect x="${x}" width="${Math.max(width - 4, 1)}" height="14" fill="${color}"/>`
+    x += width
+
+    return rect
+  })
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="14" viewBox="0 0 1000 14" preserveAspectRatio="none"><clipPath id="r"><rect width="1000" height="14" rx="7"/></clipPath><g clip-path="url(#r)"><rect width="1000" height="14" fill="${TRACK}"/>${rects.join('')}</g></svg>`
+}
 const view = atom({ plugin: 'tableau-adonnante', key: 'view' } as const, { isBusy: false } as View, { shape: 'view-1' })
 
 // Reads GitHub only (REST, through `gh`, which runs on every OS). No model call.
@@ -74,11 +94,12 @@ async function load($: EngineInterface): Promise<Board> {
       await $.clock.sleep(3000)
       state = await stateOf()
     }
-    const { check_runs: checks } = await gh<{ check_runs: { status: string; conclusion: string | null }[] }>(
+    const { check_runs: checks } = await gh<{ check_runs: { status: string; conclusion: string | null; name: string }[] }>(
       $, `${REPO}/commits/${p.head.sha}/check-runs?per_page=100`)
     if (state === 'dirty') return 'conflict'
-    if (checks.some(c => ['failure', 'timed_out', 'action_required'].includes(c.conclusion ?? ''))) return 'red'
-    if (checks.some(c => c.status !== 'completed')) return 'pending'
+    const required = checks.filter(c => !c.name.includes('(informatif)'))
+    if (required.some(c => ['failure', 'timed_out', 'action_required'].includes(c.conclusion ?? ''))) return 'red'
+    if (required.some(c => c.status !== 'completed')) return 'pending'
 
     return state === 'clean' ? 'green' : 'held'
   })
@@ -126,53 +147,68 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button } = $.ui.resolve(e)
+    const Svg = e.surface === 'terminal' ? undefined : $.ui.resolve(e).Svg
     const { board: b, at, error, isBusy } = await read($, view)
-    const list = (rows: [string, number][]) => rows.map(([name, n]) => `${n} ${name}`).join(' · ') || 'aucun'
     const runners = b ? b.runners.reduce((sum, [, n]) => sum + n, 0) : 0
-    // iPad and desktop panes are wide: two cards a row. A narrow one gets one.
+    const count = (rows: [string, number][], name: string) => rows.find(([k]) => k === name)?.[1] ?? 0
+    const groups = (rows: [string, number][]): Part[] => rows.map(([name, n], i) => [n, COLORS[i % COLORS.length]!, name])
+    // Two cards a row in a wide pane, one in a narrow one.
     const isWide = e.props.bodyColumns >= 60
-    const bar = (parts: [number, string][]) => {
+    const bar = (parts: Part[]) => {
+      if (Svg) return <Svg source={barSvg(parts)} alt={parts.map(([n, , label]) => `${n} ${label}`).join(', ')} height={14} />
       const total = parts.reduce((sum, [n]) => sum + n, 0) || 1
 
       return (
-        <Box flexDirection="row" width="100%" backgroundColor="promptBorder">
-          {parts.map(([n, color]) => (
-            <Box width={`${Math.floor((n * 100) / total)}%`} height={e.surface === 'terminal' ? 1 : 0.6} backgroundColor={color} />
-          ))}
+        <Box flexDirection="row" width="100%" backgroundColor={TRACK}>
+          {parts.map(([n, color]) => <Box width={`${Math.floor((n * 100) / total)}%`} height={1} backgroundColor={color} />)}
         </Box>
       )
     }
-    const card = (title: string, total: string, detail: string, parts: [number, string][]) => (
-      <Box flexDirection="column" width={isWide ? '49%' : '100%'} borderStyle="round" borderColor="promptBorder" paddingX={1}>
-        <Text dimColor>{title}</Text>
-        <Text bold>{total}</Text>
+    const card = (title: string, total: number, detail: string, parts: Part[]) => (
+      <Box flexDirection="column" width={isWide ? '49%' : '100%'} gap={1} backgroundColor={CARD} borderStyle="round" borderColor={CARD} paddingX={2} paddingY={1}>
+        <Text size="footnote" weight="bold" color={MUTED}>{title}</Text>
+        <Box flexDirection="row" flexWrap="wrap" alignItems="flex-end" columnGap={1}>
+          <Text size="title" weight="bold" color={INK}>{String(total)}</Text>
+          <Text color={INK}>{detail}</Text>
+        </Box>
         {bar(parts)}
-        <Text dimColor>{detail}</Text>
+        <Box flexDirection="row" flexWrap="wrap" columnGap={2}>
+          {parts.map(([n, color, label]) => (
+            <Box flexDirection="row" columnGap={1}>
+              <Text color={color}>●</Text>
+              <Text color={INK}>{`${n} ${label}`}</Text>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    )
+    const warn = (text: string) => (
+      <Box borderStyle="round" borderColor={YELLOW} backgroundColor={CARD} paddingX={2}>
+        <Text color={YELLOW}>{text}</Text>
       </Box>
     )
 
     return (
-      <Box flexDirection="column" gap={1}>
-        {error !== undefined && <Text color="error">Lecture GitHub en échec : {error}</Text>}
-        {!b && <Text dimColor>{isBusy ? 'Lecture de GitHub…' : 'Aucun chiffre.'}</Text>}
+      <Box flexDirection="column" gap={1} backgroundColor={BG} paddingX={1} paddingY={1}>
+        <Text size="title" weight="bold" color={INK}>⛵ Adonnante</Text>
+        <Text color={MUTED}>{at === undefined ? 'Source : GitHub.' : `Mis à jour à ${at}. Toutes les 10 minutes. Source : GitHub.`}</Text>
+        <Box>
+          <Button key="refresh" onPress={() => refresh($)}>{isBusy ? 'Lecture…' : 'Actualiser'}</Button>
+        </Box>
+        {error !== undefined && warn(`Lecture GitHub en échec : ${error}`)}
+        {!b && <Text color={MUTED}>{isBusy ? 'Lecture de GitHub…' : 'Aucun chiffre.'}</Text>}
         {b && (
           <Box flexDirection="row" flexWrap="wrap" justifyContent="space-between" rowGap={1}>
-            {card('⛵ Issues', `${b.issues} ouvertes, dont ${b.takeable} traitables`,
-              `vert traitables · orange ${b.blocked} PC ou en attente · gris ${b.issues - b.takeable - b.blocked} pas prêtes`,
-              [[b.takeable, 'success'], [b.blocked, 'warning']])}
-            {card('⏳ File CI', `${b.queued} jobs en attente, ${b.running} en cours${b.unstarted ? `, ${b.unstarted} runs sans job` : ''}`, `en attente : ${list(b.queue)}`,
-              [[b.running, 'success'], [b.queued, 'warning']])}
-            {card('🖥 Runners', `${runners} vus actifs`, `${list(b.runners)} (un inactif peut manquer)`,
-              b.runners.map(([, n], i) => [n, i % 2 ? 'warning' : 'success']))}
-            {card('🔀 PR', `${b.prs} ouvertes`,
-              `vert ${b.green} vertes · orange ${b.pending} en cours, ${b.held} à débloquer · rouge ${b.red} CI rouge · gris ${b.conflict} conflit`,
-              [[b.green, 'success'], [b.pending + b.held, 'warning'], [b.red, 'error'], [b.conflict, 'inactive']])}
+            {card('ISSUES', b.issues, `dont ${b.takeable} traitables`,
+              [[b.takeable, GREEN, 'traitables'], [b.blocked, YELLOW, 'PC ou en attente'], [b.issues - b.takeable - b.blocked, TRACK, 'pas prêtes']])}
+            {card('FILE CI', b.queued, `jobs en attente · ${b.running} en cours${b.unstarted ? ` · ${b.unstarted} runs sans job` : ''}`, groups(b.queue))}
+            {card('RUNNERS', runners, 'vus actifs (un inactif peut manquer)', groups(b.runners))}
+            {card('PR', b.prs, 'ouvertes',
+              [[b.green, GREEN, 'vertes'], [b.pending, BLUE, 'CI en cours'], [b.held, YELLOW, 'à débloquer'], [b.red, RED, 'CI rouge'], [b.conflict, TRACK, 'conflit']])}
           </Box>
         )}
-        <Box gap={1}>
-          <Button key="refresh" onPress={() => refresh($)}>{isBusy ? 'Lecture…' : 'Actualiser'}</Button>
-          {at !== undefined && <Text dimColor>à {at}</Text>}
-        </Box>
+        {b && count(b.queue, 'tests Rust') > count(b.runners, 'tests Rust') &&
+          warn(`⚠️ ${count(b.queue, 'tests Rust')} jobs Rust attendent, pour ${count(b.runners, 'tests Rust')} runners Rust vus actifs.`)}
       </Box>
     )
   })
